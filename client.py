@@ -4,6 +4,7 @@ def main():
     print("Starting client....")
 
     clientSocket = None
+    dataSocket = None
     
     while True:
         userInput = input("> ").strip()
@@ -51,18 +52,110 @@ def main():
 
                     print("Data connection established")
 
-                    dataResponse = dataSocket.recv(1024).decode()
-                    print(dataResponse)
-
                 else:
                     print("500 status code received.")
 
             except OSError:
                 print("could not connect to server.")
                 clientSocket.close()
-        
+
+#login command
+# 
+#             
+        elif command == "login":
+            if clientSocket is None or dataSocket is None:
+                print("You must connect first.")
+                continue
+
+            if len(userParts) != 2:
+                     print("login <username>")
+                     continue
+                
+            clientSocket.sendall(userInput.encode())
+
+            serverResponse = dataSocket.recv(1024).decode().strip()
+
+            if serverResponse == "200":
+                    print(serverMessage[0], "status code received")
+
+            else:
+                    print("500 status code received.")
+
+  #who command
+  #       
+        elif command == "who":
+            if clientSocket is None or dataSocket is None:
+                 print("You must connect first.")
+                 continue
+                   
+            clientSocket.sendall(userInput.encode())#send to server
+
+            serverResponse = dataSocket.recv(1024).decode()
+            serverMessage = serverResponse.splitlines()
+
+            if serverMessage[0] == "200":
+                 connectedUsers = serverMessage[-1]
+                 print("200 status code received. Users currently connected:", connectedUsers)
+                
+            else:
+                 print("500 status code received.")   
+
+#broadcast command
+#
+        elif command == "broadcast":
+            if clientSocket is None or dataSocket is None:
+                 print("You must connect first.")
+                 continue
+            
+            if len(userParts) < 2:
+                print("broadcast <message>")
+                continue
+
+            clientSocket.sendall(userInput.encode())
+
+            serverResponse = dataSocket.recv(1024).decode()
+            serverMessage = serverResponse.splitlines()
+
+            statusCode = serverMessage[0]
+
+            if statusCode == "200":
+                 messageType = serverMessage[2]
+                 senderName = serverMessage[3]
+                 messsageText = serverMessage[4]
+
+                 if messsageText. endswith(" all!"):
+                      messsageText = messsageText[:-5]
+
+                 print(statusCode, "status code received.")
+                 print(messageType, "message from", senderName, ":", messsageText)
+
+            else:
+                print("500 status code received")
+
+        elif command == "private":
+             if clientSocket is None or dataSocket is None:
+                 print("You must connect first.")
+                 continue
+             
+             if len(userParts) < 3:
+                  print("private <username> <message>")
+                  continue
+             
+             clientSocket.sendall(userInput.encode())
+
+             serverResponse = dataSocket.recv(1024).decode()
+             serverMessage = serverResponse.splitlines()
+
+             statusCode = serverMessage[0]
+
+             if statusCode == "200":
+                  print("200 status code received. Message sent.")
+
+             else:
+                  print("500 status code received.")
+
         else:
             print("Unknown command.")
-        
+
 if __name__ == "__main__":
     main()
