@@ -3,7 +3,7 @@ import socket
 def main():
     print("Starting client....")
 
-    controlSocket = None
+    clientSocket = None
     
     while True:
         userInput = input("> ").strip()
@@ -23,21 +23,36 @@ def main():
                 print("connect <ip> <port>")
                 continue
 
-        ip = userParts[1]
-        port = userParts[2]
+            clientIp = userParts[1]
 
-        try: #make sure port is a number   
-            port = int(userParts[2])
-        except:
-            print("Port must be a number.")
-            continue
-        
-        if userInput == "quit":
-            print("Quitting client...")
-            break
-        
-        
-        print("You typed:", userInput)
+            try:
+                clientPort = int(userParts[2])
+            except ValueError:
+                print("Port must be a number.")
+                continue
 
+            print("IP:", clientIp)
+            print("Port:", clientPort)
+
+            clientSocket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+
+            try:
+                clientSocket.connect((clientIp, clientPort))
+
+                print("TCP Socket created")
+                print("Connected to server")
+
+                clientSocket.send(userInput.endcode())
+
+                serverResponse = clientSocket.recv(1024)
+                print(serverResponse.decode())
+
+            except OSError:
+                print("could not connect to server.")
+                clientSocket.close()
+        
+        else:
+            print("Unknown command.")
+        
 if __name__ == "__main__":
     main()
