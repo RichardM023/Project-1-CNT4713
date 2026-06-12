@@ -31,21 +31,31 @@ def main():
                 print("Port must be a number.")
                 continue
 
-            print("IP:", clientIp)
-            print("Port:", clientPort)
-
             clientSocket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 
             try:
-                clientSocket.connect((clientIp, clientPort))
+                clientSocket.connect((clientIp, clientPort)) # creating inital connection socket
+                clientSocket.sendall(userInput.encode())
 
-                print("TCP Socket created")
-                print("Connected to server")
+                serverResponse = clientSocket.recv(1024).decode()
 
-                clientSocket.send(userInput.endcode())
+                serverMessage = serverResponse.splitlines()
 
-                serverResponse = clientSocket.recv(1024)
-                print(serverResponse.decode())
+                if serverMessage[0] == "200": #checking for server response confirmation
+                    dataPort = int(serverMessage[-1])
+
+                    print(serverMessage[0], "status code received. Starting data connection on port", dataPort)
+
+                    dataSocket = socket.socket(socket.AF_INET, socket.SOCK_STREAM) #creating data connection socket
+                    dataSocket.connect((clientIp, dataPort))
+
+                    print("Data connection established")
+
+                    dataResponse = dataSocket.recv(1024).decode()
+                    print(dataResponse)
+
+                else:
+                    print("500 status code received.")
 
             except OSError:
                 print("could not connect to server.")
