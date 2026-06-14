@@ -15,10 +15,9 @@ def main():
         userParts = userInput.split()
         command = userParts[0].lower()
 
-        if command == "quit":
-            print ("status code received.")
-            break
-
+#connect command
+#
+#
         if command == "connect":
             if len(userParts) != 3:
                 print("connect <ip> <port>")
@@ -59,6 +58,27 @@ def main():
                 print("could not connect to server.")
                 clientSocket.close()
 
+#quit command
+#
+#
+        elif command == "quit":
+             if clientSocket is None or dataSocket is None:
+                  print("You must connect first.")
+                  continue
+             clientSocket.sendall(userInput.encode())
+
+             serverResponse = dataSocket.recv(1024).decode().strip()
+
+             if serverResponse == "200":
+                    print(serverMessage[0], "status code received")
+
+             else:
+                    print("500 status code received.")
+
+             clientSocket.close()
+             dataSocket.close()
+             break
+
 #login command
 # 
 #             
@@ -81,8 +101,9 @@ def main():
             else:
                     print("500 status code received.")
 
-  #who command
-  #       
+#who command
+#    
+#    
         elif command == "who":
             if clientSocket is None or dataSocket is None:
                  print("You must connect first.")
@@ -101,6 +122,7 @@ def main():
                  print("500 status code received.")   
 
 #broadcast command
+#
 #
         elif command == "broadcast":
             if clientSocket is None or dataSocket is None:
@@ -131,7 +153,9 @@ def main():
 
             else:
                 print("500 status code received")
-
+#private command
+#
+#
         elif command == "private":
              if clientSocket is None or dataSocket is None:
                  print("You must connect first.")
