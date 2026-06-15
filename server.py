@@ -144,6 +144,7 @@ def handle_client(control_sock, data_listener):
         if username is not None:
             if username in clients:
                 del clients[username] 
+                
         # close all sockets for that client
         for sock in (data_sock, control_sock, data_listener):
             if sock is not None:

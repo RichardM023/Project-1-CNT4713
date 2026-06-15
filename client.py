@@ -38,9 +38,6 @@ def listenForMessages(dataSocket):
                 print("200 status code received. Message sent.")
                 print(senderName + ":", messageText)
 
-            elif len(serverMessage) >= 4 and serverMessage[2] == "logout":
-                 continue
-
             elif len(serverMessage) >= 3: #check for who command
                 connectedUsers = serverMessage[2]
 
