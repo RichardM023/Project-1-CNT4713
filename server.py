@@ -143,9 +143,7 @@ def handle_client(control_sock, data_listener):
         # remove the user and tell everyone they left
         if username is not None:
             if username in clients:
-                del clients[username]
-            send_to_everyone(200, "logout\n" + username)
-
+                del clients[username] 
         # close all sockets for that client
         for sock in (data_sock, control_sock, data_listener):
             if sock is not None:
