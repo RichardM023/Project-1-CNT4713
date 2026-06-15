@@ -1,10 +1,67 @@
 import socket
+import threading
+
+def listenForMessages(dataSocket):
+    while True:
+        try:
+            serverResponse = dataSocket.recv(1024).decode()
+
+            if serverResponse == "":
+                break
+
+            serverMessage = serverResponse.splitlines()
+
+            if len(serverMessage) == 0:
+                continue
+
+            if serverMessage[0] == "500":
+                print("\n500 status code received.")
+                print("> ", end="", flush=True)
+                continue
+
+            if len(serverMessage) >= 5 and serverMessage[2] == "Broadcast": #check for broadcast command
+                senderName = serverMessage[3]
+                messageText = serverMessage[4]
+
+                if messageText.endswith(" all!"):
+                    messageText = messageText[:-5]
+
+                print()
+                print("200 status code received.")
+                print("Broadcast message from", senderName + ":", messageText)
+
+            elif len(serverMessage) >= 5 and serverMessage[2] == "Private": #check for private command
+                senderName = serverMessage[3]
+                messageText = serverMessage[4]
+
+                print()
+                print("200 status code received. Message sent.")
+                print(senderName + ":", messageText)
+
+            elif len(serverMessage) >= 4 and serverMessage[2] == "logout":
+                 continue
+
+            elif len(serverMessage) >= 3: #check for who command
+                connectedUsers = serverMessage[2]
+
+                print()
+                print("200 status code received. Users currently connected:", connectedUsers)
+
+            else:
+                print()
+                print("200 status code received.")
+
+            print("> ", end="", flush=True)
+
+        except OSError:
+            break
 
 def main():
     print("Starting client....")
 
     clientSocket = None
     dataSocket = None
+    receiverStarted = False
     
     while True:
         userInput = input("> ").strip()
@@ -72,9 +129,6 @@ def main():
              if serverResponse == "200":
                     print(serverMessage[0], "status code received")
 
-             else:
-                    print("500 status code received.")
-
              clientSocket.close()
              dataSocket.close()
              break
@@ -96,7 +150,13 @@ def main():
             serverResponse = dataSocket.recv(1024).decode().strip()
 
             if serverResponse == "200":
-                    print(serverMessage[0], "status code received")
+                    print(serverMessage[0], "status code received. Login successful")
+
+            if receiverStarted == False:
+                     thread = threading.Thread(
+                     target=listenForMessages, args=(dataSocket,),daemon=True)
+                     thread.start()
+                     receiverStarted = True
 
             else:
                     print("500 status code received.")
@@ -111,15 +171,15 @@ def main():
                    
             clientSocket.sendall(userInput.encode())#send to server
 
-            serverResponse = dataSocket.recv(1024).decode()
-            serverMessage = serverResponse.splitlines()
+ #           serverResponse = dataSocket.recv(1024).decode()
+  #          serverMessage = serverResponse.splitlines()
 
-            if serverMessage[0] == "200":
-                 connectedUsers = serverMessage[-1]
-                 print("200 status code received. Users currently connected:", connectedUsers)
+   #         if serverMessage[0] == "200":
+    #             connectedUsers = serverMessage[-1]
+     #            print("200 status code received. Users currently connected:", connectedUsers)
                 
-            else:
-                 print("500 status code received.")   
+      #      else:
+       #          print("500 status code received.")   
 
 #broadcast command
 #
@@ -135,24 +195,24 @@ def main():
 
             clientSocket.sendall(userInput.encode())
 
-            serverResponse = dataSocket.recv(1024).decode()
-            serverMessage = serverResponse.splitlines()
+ #           serverResponse = dataSocket.recv(1024).decode()
+  #          serverMessage = serverResponse.splitlines()
+#
+   #         statusCode = serverMessage[0]
 
-            statusCode = serverMessage[0]
+ #           if statusCode == "200":
+  #               messageType = serverMessage[2]
+   #              senderName = serverMessage[3]
+    #             messsageText = serverMessage[4]
 
-            if statusCode == "200":
-                 messageType = serverMessage[2]
-                 senderName = serverMessage[3]
-                 messsageText = serverMessage[4]
+     #            if messsageText. endswith(" all!"):
+      #                messsageText = messsageText[:-5]
 
-                 if messsageText. endswith(" all!"):
-                      messsageText = messsageText[:-5]
+       #          print(statusCode, "status code received.")
+        #         print(messageType, "message from", senderName, ":", messsageText)
 
-                 print(statusCode, "status code received.")
-                 print(messageType, "message from", senderName, ":", messsageText)
-
-            else:
-                print("500 status code received")
+         #   else:
+          #      print("500 status code received")
 #private command
 #
 #
@@ -167,16 +227,16 @@ def main():
              
              clientSocket.sendall(userInput.encode())
 
-             serverResponse = dataSocket.recv(1024).decode()
-             serverMessage = serverResponse.splitlines()
+      #       serverResponse = dataSocket.recv(1024).decode()
+       #      serverMessage = serverResponse.splitlines()
 
-             statusCode = serverMessage[0]
+        #     statusCode = serverMessage[0]
 
-             if statusCode == "200":
-                  print("200 status code received. Message sent.")
+         #    if statusCode == "200":
+          #        print("200 status code received. Message sent.")
 
-             else:
-                  print("500 status code received.")
+           #  else:
+            #      print("500 status code received.")
 
         else:
             print("Unknown command.")

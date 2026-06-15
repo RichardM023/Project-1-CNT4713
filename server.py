@@ -69,8 +69,6 @@ def handle_client(control_sock, data_listener):
                 clients[username] = data_sock
                 send_response(data_sock, 200)
 
-                # tells everyone else that this user joined
-                send_to_others(200, "join\n" + username, skip_user=username)
 
             # who
             elif command == "who":
